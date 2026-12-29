@@ -50,6 +50,13 @@ export interface GraphSceneProps {
   layoutType?: LayoutTypes;
 
   /**
+   * Center and fit the graph in the view again after the layout type changes.
+   *
+   * @default false
+   */
+  fitOnLayoutChange?: boolean;
+
+  /**
    * List of ids that are selected.
    *
    * @default []
@@ -385,7 +392,7 @@ export const GraphScene = forwardRef<GraphSceneRef, GraphSceneProps>(
     },
     ref
   ) => {
-    const { layoutType, clusterAttribute, labelType } = rest;
+    const { layoutType, clusterAttribute, labelType, fitOnLayoutChange } = rest;
 
     // Get the gl/scene/camera for render shortcuts
     const gl = useThree(state => state.gl);
@@ -432,7 +439,8 @@ export const GraphScene = forwardRef<GraphSceneRef, GraphSceneProps>(
     const { centerNodesById, fitNodesInViewById, isCentered } = useCenterGraph({
       animated,
       disabled,
-      layoutType
+      layoutType,
+      fitOnLayoutChange
     });
 
     // Let's expose some helper methods

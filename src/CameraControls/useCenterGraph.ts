@@ -62,6 +62,11 @@ export interface CenterGraphInput {
    * The layout type of the graph used to determine rotation logic.
    */
   layoutType: LayoutTypes;
+
+  /**
+   * Whether to center and fit the graph again after the layout type changes.
+   */
+  fitOnLayoutChange?: boolean;
 }
 
 export interface CenterGraphOutput {
@@ -121,9 +126,12 @@ export interface CenterGraphOutput {
 export const useCenterGraph = ({
   animated,
   disabled,
-  layoutType
+  layoutType,
+  fitOnLayoutChange
 }: CenterGraphInput): CenterGraphOutput => {
   const nodes = useStore(state => state.nodes);
+  const nodesLayoutType = useStore(state => state.layoutType);
+  const fittedLayoutType = useRef<LayoutTypes | undefined>(undefined);
   // Derive the id -> node lookup from the already-subscribed `nodes` rather
   // than subscribing to the store's nodeMap as well — a second Map
   // subscription would add an O(n) shallow comparison on every store update
@@ -263,8 +271,13 @@ export const useCenterGraph = ({
     async function load() {
       // Once we've loaded controls and we have nodes, let's recenter
       if (controls && nodes?.length) {
-        if (!mounted.current) {
-          // Center the graph once nodes are loaded on mount
+        if (
+          !mounted.current ||
+          (fitOnLayoutChange && fittedLayoutType.current !== nodesLayoutType)
+        ) {
+          // Center the graph once nodes are loaded on mount,
+          // and again once they are laid out with another layout type
+          fittedLayoutType.current = nodesLayoutType;
           await centerNodes(nodes, { animated: false });
           await fitNodesInView(nodes, { animated: false });
           mounted.current = true;
@@ -273,7 +286,16 @@ export const useCenterGraph = ({
     }
 
     load();
-  }, [controls, centerNodes, nodes, animated, camera, fitNodesInView]);
+  }, [
+    controls,
+    centerNodes,
+    nodes,
+    animated,
+    camera,
+    fitNodesInView,
+    fitOnLayoutChange,
+    nodesLayoutType
+  ]);
 
   return { centerNodes, centerNodesById, fitNodesInViewById, isCentered };
 };
