@@ -62,6 +62,7 @@ export const useGraph = ({
   const setEdges = useStore(state => state.setEdges);
   const stateNodes = useStore(state => state.nodes);
   const setNodes = useStore(state => state.setNodes);
+  const setLayoutType = useStore(state => state.setLayoutType);
   const setSelections = useStore(state => state.setSelections);
   const setActives = useStore(state => state.setActives);
   const drags = useStore(state => state.drags);
@@ -190,6 +191,7 @@ export const useGraph = ({
       // Set our store outputs
       setEdges(result.edges);
       setNodes(result.nodes);
+      setLayoutType(layoutType);
       setClusters(newClusters);
       if (clusterAttribute) {
         // Set drag positions for nodes to prevent them from being moved by the layout update
@@ -209,6 +211,7 @@ export const useGraph = ({
       defaultNodeSize,
       setEdges,
       setNodes,
+      setLayoutType,
       setClusters
     ]
   );

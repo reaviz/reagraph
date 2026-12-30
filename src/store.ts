@@ -8,6 +8,7 @@ import type { StoreApi } from 'zustand';
 import { create, useStore as useZustandStore } from 'zustand';
 import { useShallow } from 'zustand/shallow';
 
+import type { LayoutTypes } from './layout/types';
 import type { Theme } from './themes';
 import type {
   InternalGraphEdge,
@@ -82,6 +83,8 @@ export interface GraphState {
   clusters: Map<string, ClusterGroup>;
   collapsedNodeIds?: string[];
   centerPosition?: CenterPositionVector;
+  // The layout type the positions of `nodes` were calculated with
+  layoutType?: LayoutTypes;
   actives?: string[];
   selections?: string[];
   // The node that is currently hovered, used to disable cluster dragging
@@ -98,6 +101,7 @@ export interface GraphState {
   theme: Theme;
   setTheme: (theme: Theme) => void;
   setClusters: (clusters: Map<string, ClusterGroup>) => void;
+  setLayoutType: (layoutType: LayoutTypes) => void;
   setPanning: (panning: boolean) => void;
   setDrags: (drags: DragReferences) => void;
   addDraggingId: (id: string) => void;
@@ -156,6 +160,7 @@ export const createStore = ({
         edgeContextMenus
       })),
     setEdgeMeshes: edgeMeshes => set(state => ({ ...state, edgeMeshes })),
+    setLayoutType: layoutType => set(state => ({ ...state, layoutType })),
     setPanning: panning => set(state => ({ ...state, panning })),
     setDrags: drags => set(state => ({ ...state, drags })),
     addDraggingId: id =>
